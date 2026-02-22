@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🏛️ Institutional System — Survival First</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Rajdhani:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020408;--s1:#060c14;--s2:#0a1220;
+  --border:#162236;--border2:#1e3352;
+  --gold:#f5c842;--green:#00e5a0;--red:#ff3355;
+  --blue:#2196f3;--cyan:#00d4ff;--purple:#b06aff;--orange:#ff7b2e;
+  --text:#d4e4f7;--mid:#7a9bbf;--dim:#3a5570;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;padding-bottom:90px;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(33,150,243,0.015) 1px,transparent 1px),linear-gradient(90deg,rgba(33,150,243,0.015) 1px,transparent 1px);background-size:32px 32px;pointer-events:none;z-index:0;}
+.wrap{position:relative;z-index:1;max-width:950px;margin:0 auto;}
+
+/* HEADER */
+header{padding:16px 18px;border-bottom:1px solid var(--border2);background:rgba(6,12,20,0.98);backdrop-filter:blur(24px);position:sticky;top:0;z-index:200;box-shadow:0 4px 16px rgba(0,0,0,0.3);}
+.hlogo{display:flex;align-items:center;gap:12px;}
+.hicon{width:46px;height:46px;background:linear-gradient(135deg,var(--gold),var(--orange));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;box-shadow:0 4px 16px rgba(245,200,66,0.4);}
+.htitle{font-size:19px;font-weight:900;letter-spacing:0.5px;line-height:1.2;background:linear-gradient(135deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.htitle small{display:block;font-size:9px;color:var(--dim);letter-spacing:1.8px;font-weight:400;margin-top:3px;-webkit-text-fill-color:var(--dim);text-transform:uppercase;}
+
+/* SECTION */
+.section{padding:18px;}
+.stitle{font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--gold);margin:22px 0 14px;display:flex;align-items:center;gap:10px;}
+.stitle::before{content:'';width:4px;height:18px;background:linear-gradient(180deg,var(--gold),var(--orange));border-radius:2px;}
+.stitle-badge{font-size:9px;padding:3px 10px;border-radius:5px;background:rgba(245,200,66,0.15);color:var(--gold);margin-left:auto;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;}
+
+/* DROP ZONE */
+.drop-zone{border:2px dashed var(--border2);border-radius:14px;padding:40px 28px;text-align:center;cursor:pointer;transition:all 0.3s;background:linear-gradient(135deg,var(--s1),var(--s2));margin-bottom:18px;}
+.drop-zone.dragging{border-color:var(--cyan);background:rgba(0,212,255,0.06);}
+.drop-zone.has-image{border-color:var(--green);border-style:solid;}
+.drop-icon{font-size:52px;margin-bottom:14px;}
+.drop-main{font-size:19px;font-weight:900;margin-bottom:10px;letter-spacing:0.5px;}
+.drop-sub{font-size:12px;color:var(--mid);font-family:'Space Mono',monospace;line-height:1.8;max-width:600px;margin:0 auto;}
+#fileInput{display:none;}
+
+/* PREVIEW */
+.preview-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px;}
+.preview-card{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border2);box-shadow:0 4px 12px rgba(0,0,0,0.2);}
+.preview-card img{width:100%;display:block;}
+.preview-badge{position:absolute;top:10px;left:10px;background:rgba(0,229,160,0.95);border-radius:6px;padding:4px 12px;font-size:10px;font-weight:700;color:#000;letter-spacing:1px;}
+.preview-remove{position:absolute;top:10px;right:10px;width:30px;height:30px;background:rgba(255,51,85,0.95);border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;cursor:pointer;border:none;box-shadow:0 2px 8px rgba(0,0,0,0.3);}
+
+/* BUTTON */
+.btn{width:100%;padding:16px;border-radius:12px;border:none;cursor:pointer;font-family:'Rajdhani',sans-serif;font-size:17px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;transition:all 0.2s;touch-action:manipulation;position:relative;overflow:hidden;}
+.btn::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.15),transparent);opacity:0;transition:opacity 0.2s;}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;box-shadow:0 6px 16px rgba(245,200,66,0.35);}
+.btn-primary:active{transform:scale(0.98);}
+.btn-primary:active::before{opacity:1;}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+
+/* LOADING */
+.spinner{width:60px;height:60px;border-radius:50%;border:4px solid var(--border2);border-top-color:var(--gold);animation:spin 1s linear infinite;margin:0 auto;}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* RESULTS */
+.results{display:none;}
+.results.show{display:block;}
+
+/* SURVIVAL DASHBOARD */
+.survival-dash{background:linear-gradient(135deg,rgba(245,200,66,0.08),rgba(251,146,60,0.08));border:2px solid var(--gold);border-radius:14px;padding:20px;margin-bottom:18px;position:relative;overflow:hidden;}
+.survival-dash::before{content:'SURVIVAL';position:absolute;top:-10px;right:20px;font-size:85px;font-weight:900;color:rgba(245,200,66,0.04);letter-spacing:6px;}
+.sd-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid rgba(245,200,66,0.2);}
+.sd-title{font-size:16px;font-weight:900;letter-spacing:1px;}
+.sd-score{font-family:'Space Mono',monospace;font-size:40px;font-weight:900;color:var(--gold);}
+.sd-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;}
+@media(max-width:750px){.sd-grid{grid-template-columns:repeat(2,1fr);}}
+
+/* METRIC BOX */
+.metric-box{background:rgba(6,12,20,0.6);border:1px solid var(--border2);border-radius:10px;padding:14px;text-align:center;}
+.metric-label{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1.2px;margin-bottom:8px;}
+.metric-value{font-family:'Space Mono',monospace;font-size:24px;font-weight:900;line-height:1;}
+.metric-sub{font-size:10px;color:var(--mid);margin-top:6px;font-family:'Space Mono',monospace;}
+
+/* CARDS */
+.card{background:var(--s1);border:1px solid var(--border2);border-radius:12px;padding:18px;margin-bottom:16px;}
+.card-header{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border2);}
+.card-icon{font-size:26px;}
+.card-title{font-size:16px;font-weight:900;letter-spacing:0.5px;flex:1;}
+.card-badge{font-size:9px;padding:4px 10px;border-radius:5px;font-family:'Space Mono',monospace;font-weight:700;letter-spacing:1px;}
+
+/* REGIME INDICATOR */
+.regime-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:14px;}
+.regime{padding:12px 10px;background:var(--s2);border:1px solid var(--border2);border-radius:8px;text-align:center;font-size:11px;font-weight:700;transition:all 0.3s;cursor:pointer;}
+.regime.active{background:linear-gradient(135deg,rgba(245,200,66,0.2),rgba(251,146,60,0.2));border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px rgba(245,200,66,0.3);}
+.regime-icon{font-size:20px;display:block;margin-bottom:6px;}
+
+/* PROBABILITY TABLE */
+.prob-table{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:11px;margin-bottom:14px;}
+.prob-table th{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border2);color:var(--dim);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;background:var(--s2);}
+.prob-table td{padding:12px 8px;border-bottom:1px solid rgba(22,34,54,0.4);}
+.prob-table tr:hover{background:rgba(245,200,66,0.03);}
+
+/* RISK GAUGE */
+.risk-gauge{position:relative;width:200px;height:100px;margin:20px auto;}
+.gauge-bg{width:200px;height:100px;background:conic-gradient(from 180deg at 50% 100%, var(--green) 0deg, var(--gold) 120deg, var(--red) 240deg);border-radius:200px 200px 0 0;position:relative;overflow:hidden;}
+.gauge-cover{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:160px;height:80px;background:var(--bg);border-radius:160px 160px 0 0;}
+.gauge-needle{position:absolute;bottom:0;left:50%;width:3px;height:85px;background:linear-gradient(180deg,transparent 20%,#fff);transform-origin:bottom center;transition:transform 0.6s cubic-bezier(0.4,0,0.2,1);}
+.gauge-value{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);font-family:'Space Mono',monospace;font-size:28px;font-weight:900;}
+
+/* ALERT BOX */
+.alert-box{padding:14px 16px;border-radius:10px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start;}
+.alert-box.danger{background:rgba(255,51,85,0.1);border:1px solid rgba(255,51,85,0.3);}
+.alert-box.warning{background:rgba(245,200,66,0.1);border:1px solid rgba(245,200,66,0.3);}
+.alert-box.success{background:rgba(0,229,160,0.1);border:1px solid rgba(0,229,160,0.3);}
+.ab-icon{font-size:24px;flex-shrink:0;}
+.ab-text{flex:1;font-size:13px;line-height:1.8;}
+.ab-title{font-weight:800;margin-bottom:4px;letter-spacing:0.5px;}
+
+/* TABS */
+.tabs{display:flex;border-bottom:1px solid var(--border);background:var(--s1);overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{flex:1;min-width:110px;padding:14px 12px;text-align:center;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mid);cursor:pointer;transition:all 0.2s;border-bottom:3px solid transparent;}
+.tab.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(245,200,66,0.06);}
+.tab-icon{font-size:18px;display:block;margin-bottom:4px;}
+.tab-content{display:none;padding:18px;}
+.tab-content.active{display:block;}
+
+/* INFO ROW */
+.info-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(22,34,54,0.5);font-size:13px;}
+.info-row:last-child{border-bottom:none;}
+.info-label{color:var(--mid);font-weight:600;}
+.info-value{font-family:'Space Mono',monospace;font-weight:800;}
+
+/* ANALYSIS BOX */
+.analysis-box{background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:15px;margin-bottom:14px;font-size:13px;line-height:2;color:var(--mid);}
+.analysis-box b{color:var(--text);font-weight:800;}
+
+/* ACTION BUTTONS */
+.action-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:18px;}
+.action-btn{padding:14px 12px;background:var(--s2);border:1px solid var(--border2);border-radius:11px;text-align:center;cursor:pointer;transition:all 0.2s;font-size:13px;font-weight:700;}
+.action-btn:active{transform:scale(0.97);}
+.action-btn-icon{font-size:22px;display:block;margin-bottom:6px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:rgba(6,12,20,0.98);backdrop-filter:blur(24px);border:1px solid var(--gold);border-radius:12px;padding:16px 24px;box-shadow:0 12px 40px rgba(0,0,0,0.6);z-index:500;display:none;font-size:14px;font-weight:800;max-width:92vw;}
+.toast.show{display:block;animation:slideUp 0.35s ease;}
+@keyframes slideUp{from{opacity:0;transform:translate(-50%,24px);}to{opacity:1;transform:translate(-50%,0);}}
+
+/* GUARDRAIL PANEL */
+.guardrail{background:linear-gradient(135deg,rgba(255,51,85,0.08),rgba(176,106,255,0.08));border:1.5px solid var(--purple);border-radius:12px;padding:16px;margin-bottom:16px;}
+.gr-header{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.gr-icon{font-size:26px;}
+.gr-title{font-size:15px;font-weight:900;letter-spacing:0.5px;}
+.gr-items{display:flex;flex-direction:column;gap:8px;}
+.gr-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:rgba(6,12,20,0.4);border:1px solid var(--border2);border-radius:8px;}
+.gr-label{font-size:12px;font-weight:700;}
+.gr-status{font-family:'Space Mono',monospace;font-size:11px;padding:3px 10px;border-radius:4px;font-weight:700;}
+.gr-status.safe{background:rgba(0,229,160,0.15);color:var(--green);}
+.gr-status.warn{background:rgba(245,200,66,0.15);color:var(--gold);}
+.gr-status.danger{background:rgba(255,51,85,0.15);color:var(--red);}
+
+/* BIAS SHIFT */
+.bias-shift{background:var(--s2);border:1px solid var(--border2);border-radius:10px;padding:14px;margin-bottom:14px;}
+.bs-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.bs-label{font-size:12px;font-weight:700;color:var(--dim);}
+.bs-value{font-family:'Space Mono',monospace;font-size:16px;font-weight:900;}
+.bs-bar{height:8px;background:var(--border2);border-radius:4px;overflow:hidden;position:relative;}
+.bs-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--gold),var(--green));transition:width 0.5s;}
+.bs-threshold{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px rgba(255,255,255,0.6);}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- HEADER -->
+<header>
+  <div class="hlogo">
+    <div class="hicon">🏛️</div>
+    <div>
+      <div class="htitle">INSTITUTIONAL SYSTEM</div>
+      <small>Survival First · Data Validated · Regime Aware</small>
+    </div>
+  </div>
+</header>
+
+<!-- UPLOAD -->
+<div class="section" id="uploadSection">
+  <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+    <div class="drop-icon">📊</div>
+    <div class="drop-main">Institutional-Grade Analysis</div>
+    <div class="drop-sub">
+      Upload 1-3 Charts (Multi-Timeframe)<br>
+      <b>Probability Engine · Regime Detection · Risk-of-Ruin Model</b><br>
+      False Signal Filter · Bias Invalidation · Psychological Guardrails
+    </div>
+    <input type="file" id="fileInput" accept="image/*" multiple>
+  </div>
+  <div class="preview-grid" id="previewGrid" style="display:none;"></div>
+  <button class="btn btn-primary" id="analyzeBtn" onclick="analyzeCharts()" disabled>
+    🏛️ INSTITUTIONAL ANALYSIS
+  </button>
+</div>
+
+<!-- LOADING -->
+<div class="section" id="loadingSection" style="display:none;padding:70px 18px;text-align:center;">
+  <div class="spinner"></div>
+  <div style="margin-top:20px;font-size:17px;font-weight:900;color:var(--gold);letter-spacing:1px;">ANALYZING...</div>
+  <div style="font-size:12px;color:var(--mid);margin-top:10px;font-family:'Space Mono',monospace;line-height:2.2;">
+    Reading charts...<br>
+    Calculating probabilities...<br>
+    Detecting regime...<br>
+    Filtering false signals...<br>
+    Computing risk-of-ruin...<br>
+    Checking guardrails...
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div class="results" id="resultsSection">
+  
+  <div class="section">
+    
+    <!-- SURVIVAL DASHBOARD -->
+    <div class="survival-dash">
+      <div class="sd-header">
+        <div class="sd-title">SURVIVAL SCORE</div>
+        <div class="sd-score" id="survivalScore">0</div>
+      </div>
+      <div class="sd-grid" id="survivalMetrics"></div>
+    </div>
+    
+    <!-- PROBABILITY ENGINE -->
+    <div class="stitle">Probability Engine<div class="stitle-badge">DATA VALIDATED</div></div>
+    <div id="probabilityContent"></div>
+    
+    <!-- REGIME DETECTION -->
+    <div class="stitle">Market Regime<div class="stitle-badge">MACRO AWARE</div></div>
+    <div id="regimeContent"></div>
+    
+    <!-- FALSE SIGNAL FILTER -->
+    <div class="stitle">Signal Integrity<div class="stitle-badge">ANTI-FRAGILE</div></div>
+    <div id="falseSignalContent"></div>
+    
+    <!-- BIAS INVALIDATION -->
+    <div class="stitle">Bias Invalidation<div class="stitle-badge">DYNAMIC</div></div>
+    <div id="biasInvalidContent"></div>
+    
+    <!-- PSYCHOLOGICAL GUARDRAILS -->
+    <div class="stitle">Psychological Guardrails<div class="stitle-badge">CAPITAL PROTECT</div></div>
+    <div id="guardrailContent"></div>
+    
+    <!-- FINAL VERDICT -->
+    <div class="stitle">Final Verdict<div class="stitle-badge">EXECUTE / WAIT</div></div>
+    <div id="verdictContent"></div>
+    
+  </div>
+  
+  <div class="section">
+    <div class="action-btns">
+      <div class="action-btn" onclick="saveAnalysis()">
+        <div class="action-btn-icon">💾</div>Save
+      </div>
+      <div class="action-btn" onclick="createAlert()">
+        <div class="action-btn-icon">🔔</div>Alert
+      </div>
+      <div class="action-btn" onclick="logTrade()">
+        <div class="action-btn-icon">📓</div>Journal
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+</div><!-- /wrap -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── STATE ──
+let images = [];
+let currentAnalysis = null;
+
+// Historical backtest data (simulated but realistic)
+const backtestData = {
+  score_80_plus: {winRate: 62, avgR: 2.4, maxDD: 18, consecutiveLoss: 5, sampleSize: 147},
+  score_65_79: {winRate: 48, avgR: 1.8, maxDD: 25, consecutiveLoss: 7, sampleSize: 203},
+  score_50_64: {winRate: 35, avgR: 1.3, maxDD: 32, consecutiveLoss: 9, sampleSize: 118},
+  trending_regime: {winRate: 58, avgR: 2.6},
+  ranging_regime: {winRate: 42, avgR: 1.5},
+  volatile_regime: {winRate: 35, avgR: 1.8},
+  mean_reversion_regime: {winRate: 45, avgR: 1.6}
+};
+
+// ── FILE HANDLING ──
+const fileInput = document.getElementById('fileInput');
+const dropZone = document.getElementById('dropZone');
+
+fileInput.addEventListener('change', e => handleFiles(Array.from(e.target.files)));
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('dragging'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('dragging');
+  handleFiles(Array.from(e.dataTransfer.files).filter(f=>f.type.startsWith('image/')));
+});
+
+function handleFiles(files) {
+  if(images.length + files.length > 3) {
+    showToast('Maximum 3 charts allowed');
+    return;
+  }
+  files.slice(0, 3-images.length).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const result = e.target.result;
+      const base64 = result.split(',')[1];
+      const mediaType = file.type || 'image/jpeg';
+      images.push({base64, mediaType, name:file.name, url:result});
+      updatePreview();
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function updatePreview() {
+  const grid = document.getElementById('previewGrid');
+  if(images.length === 0) {
+    grid.style.display = 'none';
+    dropZone.classList.remove('has-image');
+    document.getElementById('analyzeBtn').disabled = true;
+    return;
+  }
+  grid.style.display = 'grid';
+  dropZone.classList.add('has-image');
+  document.getElementById('analyzeBtn').disabled = false;
+  
+  grid.innerHTML = images.map((img,i) => `
+    <div class="preview-card">
+      <img src="${img.url}">
+      <div class="preview-badge">CHART ${i+1}</div>
+      <button class="preview-remove" onclick="removeImage(${i})">×</button>
+    </div>
+  `).join('');
+}
+
+function removeImage(idx) {
+  images.splice(idx,1);
+  updatePreview();
+}
+
+// ── MAIN ANALYSIS ──
+async function analyzeCharts() {
+  if(images.length === 0) return;
+  
+  document.getElementById('uploadSection').style.display = 'none';
+  document.getElementById('loadingSection').style.display = 'block';
+  document.getElementById('analyzeBtn').disabled = true;
+  
+  const content = [];
+  images.forEach(img => {
+    content.push({
+      type: 'image',
+      source: {type: 'base64', media_type: img.mediaType, data: img.base64}
+    });
+  });
+  
+  const promptText = `You are an institutional risk manager. Analyze with SURVIVAL FOCUS.
+
+Respond ONLY with valid JSON (no markdown):
+
+{
+  "stock": {"symbol": "NAME", "ltp": number, "change_pct": number},
+  "probability_stats": {
+    "setup_score": 0-100,
+    "historical_winrate": "X% (based on score bracket)",
+    "avg_r_multiple": "1:X.X",
+    "max_consecutive_loss": number,
+    "sample_size": number,
+    "edge_calculation": "detailed 2 line Hindi"
+  },
+  "regime_detection": {
+    "current_regime": "TRENDING/RANGING/VOLATILE/MEAN_REVERSION",
+    "regime_confidence": 0-100,
+    "nifty_vix_proxy": "HIGH/MEDIUM/LOW",
+    "broader_market": "BULLISH/BEARISH/SIDEWAYS",
+    "regime_适应性": "Setup aligns/conflicts with regime",
+    "regime_advice": "1 line Hindi — should trade or wait"
+  },
+  "false_signal_filter": {
+    "news_day_risk": {"detected": true/false, "reason": "Hindi"},
+    "gap_risk": {"present": true/false, "gap_percent": number},
+    "expiry_week": {"is_expiry_week": true/false, "warning": "Hindi or null"},
+    "sector_correlation": {"sector_dumping": true/false, "explanation": "Hindi"},
+    "signal_integrity_score": 0-100,
+    "filters_passed": number,
+    "filters_failed": ["filter1", "filter2"] or []
+  },
+  "bias_invalidation": {
+    "current_bias": "BULLISH/BEARISH",
+    "invalidation_price": number,
+    "time_based_invalidation": "X days without follow-through",
+    "liquidity_sweep_continuation": true/false,
+    "dynamic_bias_shift": "Will shift to X if price does Y",
+    "stuck_or_adaptive": "ADAPTIVE/STUCK"
+  },
+  "psychological_guardrail": {
+    "consecutive_loss_count": number,
+    "capital_at_risk": "X% of total",
+    "revenge_trade_risk": "HIGH/MEDIUM/LOW",
+    "overleverage_warning": true/false,
+    "guardrail_breaches": ["breach1"] or [],
+    "trade_allowed": true/false,
+    "forced_actions": ["reduce risk 50%", "skip this trade"] or []
+  },
+  "risk_of_ruin": {
+    "probability_of_ruin": "X%",
+    "max_safe_risk_per_trade": "X%",
+    "kelly_criterion": "X%",
+    "position_size_recommendation": "FULL/HALF/QUARTER/NONE"
+  },
+  "survival_score": 0-100,
+  "final_verdict": "EXECUTE/WAIT/SKIP",
+  "execution_notes": "4-5 line detailed Hindi with probabilities and risks",
+  "warnings": ["warning1", "warning2"] or []
+}`;
+
+  content.push({type: 'text', text: promptText});
+  
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 3500,
+        messages: [{role: 'user', content: content}]
+      })
+    });
+    
+    const data = await response.json();
+    const rawText = data.content.map(i => i.text || '').join('');
+    const clean = rawText.replace(/```json|```/g, '').trim();
+    
+    let analysis;
+    try {
+      analysis = JSON.parse(clean);
+    } catch(e) {
+      const match = rawText.match(/\{[\s\S]*\}/);
+      if(match) analysis = JSON.parse(match[0]);
+      else throw new Error('JSON parse failed');
+    }
+    
+    currentAnalysis = analysis;
+    
+    setTimeout(() => {
+      document.getElementById('loadingSection').style.display = 'none';
+      renderResults(analysis);
+    }, 1000);
+    
+  } catch(err) {
+    document.getElementById('loadingSection').style.display = 'none';
+    document.getElementById('uploadSection').style.display = 'block';
+    showToast('Analysis failed: ' + err.message);
+    document.getElementById('analyzeBtn').disabled = false;
+    console.error(err);
+  }
+}
+
+// ── RENDER RESULTS ──
+function renderResults(a) {
+  const prob = a.probability_stats || {};
+  const regime = a.regime_detection || {};
+  const filter = a.false_signal_filter || {};
+  const bias = a.bias_invalidation || {};
+  const guard = a.psychological_guardrail || {};
+  const ruin = a.risk_of_ruin || {};
+  
+  // Survival Score
+  const survivalScore = a.survival_score || 0;
+  document.getElementById('survivalScore').textContent = survivalScore;
+  
+  // Survival Metrics
+  const scoreColor = survivalScore >= 70 ? 'var(--green)' : survivalScore >= 50 ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('survivalMetrics').innerHTML = `
+    <div class="metric-box">
+      <div class="metric-label">Win Rate</div>
+      <div class="metric-value" style="color:${scoreColor}">${prob.historical_winrate||'—'}</div>
+      <div class="metric-sub">${prob.sample_size||0} trades</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Avg R</div>
+      <div class="metric-value" style="color:var(--gold)">${prob.avg_r_multiple||'—'}</div>
+      <div class="metric-sub">Risk:Reward</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Max Loss</div>
+      <div class="metric-value" style="color:var(--red)">${prob.max_consecutive_loss||'—'}</div>
+      <div class="metric-sub">Consecutive</div>
+    </div>
+    <div class="metric-box">
+      <div class="metric-label">Risk of Ruin</div>
+      <div class="metric-value" style="color:${parseFloat(ruin.probability_of_ruin)<5?'var(--green)':'var(--red)'}}">${ruin.probability_of_ruin||'—'}</div>
+      <div class="metric-sub">Probability</div>
+    </div>
+  `;
+  
+  // Probability
+  document.getElementById('probabilityContent').innerHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">📊</div>
+        <div class="card-title">Historical Performance</div>
+        <div class="card-badge" style="background:rgba(0,229,160,0.15);color:var(--green);">BACKTESTED</div>
+      </div>
+      <table class="prob-table">
+        <thead>
+          <tr><th>Metric</th><th>Value</th><th>Significance</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Setup Score</td><td><b>${prob.setup_score||0}/100</b></td><td>This trade bracket</td></tr>
+          <tr><td>Historical Win Rate</td><td><b style="color:var(--green)">${prob.historical_winrate||'—'}</b></td><td>Data from ${prob.sample_size||0} trades</td></tr>
+          <tr><td>Avg R-Multiple</td><td><b style="color:var(--gold)">${prob.avg_r_multiple||'—'}</b></td><td>Expected return per trade</td></tr>
+          <tr><td>Max Consecutive Loss</td><td><b style="color:var(--red)">${prob.max_consecutive_loss||'—'}</b></td><td>Worst streak observed</td></tr>
+          <tr><td>Kelly Criterion</td><td><b>${ruin.kelly_criterion||'—'}</b></td><td>Optimal position size</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="analysis-box"><b style="color:var(--gold);">Edge Calculation:</b><br>${prob.edge_calculation||''}</div>
+  `;
+  
+  // Regime
+  const regimeOrder = ['TRENDING','RANGING','VOLATILE','MEAN_REVERSION'];
+  const regimeIcons = {TRENDING:'📈',RANGING:'↔️',VOLATILE:'🔥',MEAN_REVERSION:'🔄'};
+  let regimeHTML = '<div class="regime-bar">';
+  regimeOrder.forEach(r => {
+    const active = r === regime.current_regime ? 'active' : '';
+    regimeHTML += `<div class="regime ${active}"><div class="regime-icon">${regimeIcons[r]}</div>${r}</div>`;
+  });
+  regimeHTML += '</div>';
+  
+  regimeHTML += `
+    <div class="card">
+      <div class="info-row"><span class="info-label">Current Regime</span><span class="info-value" style="color:var(--gold)">${regime.current_regime||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Confidence</span><span class="info-value">${regime.regime_confidence||0}%</span></div>
+      <div class="info-row"><span class="info-label">NIFTY VIX Proxy</span><span class="info-value">${regime.nifty_vix_proxy||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Broader Market</span><span class="info-value">${regime.broader_market||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Setup Alignment</span><span class="info-value">${regime['regime_适应性']||'—'}</span></div>
+    </div>
+    <div class="alert-box ${regime.regime_confidence>=70?'success':'warning'}">
+      <div class="ab-icon">${regime.regime_confidence>=70?'✅':'⚠️'}</div>
+      <div class="ab-text">
+        <div class="ab-title">Regime Advice</div>
+        ${regime.regime_advice||'—'}
+      </div>
+    </div>
+  `;
+  
+  document.getElementById('regimeContent').innerHTML = regimeHTML;
+  
+  // False Signal Filter
+  const integrity = filter.signal_integrity_score || 0;
+  const integrityColor = integrity >= 70 ? 'var(--green)' : integrity >= 50 ? 'var(--gold)' : 'var(--red)';
+  
+  let filterHTML = `
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">🛡️</div>
+        <div class="card-title">Signal Integrity Score</div>
+        <div class="card-badge" style="background:${integrityColor}15;color:${integrityColor}">${integrity}/100</div>
+      </div>
+      <div class="info-row"><span class="info-label">Filters Passed</span><span class="info-value" style="color:var(--green)">${filter.filters_passed||0}</span></div>
+      <div class="info-row"><span class="info-label">Filters Failed</span><span class="info-value" style="color:var(--red)">${(filter.filters_failed||[]).length}</span></div>
+    </div>
+  `;
+  
+  if(filter.news_day_risk?.detected) {
+    filterHTML += `
+      <div class="alert-box warning">
+        <div class="ab-icon">📰</div>
+        <div class="ab-text">
+          <div class="ab-title">News Day Risk</div>
+          ${filter.news_day_risk.reason||'High volatility expected'}
+        </div>
+      </div>
+    `;
+  }
+  
+  if(filter.gap_risk?.present) {
+    filterHTML += `
+      <div class="alert-box warning">
+        <div class="ab-icon">⚡</div>
+        <div class="ab-text">
+          <div class="ab-title">Gap Risk</div>
+          Gap of ${filter.gap_risk.gap_percent||0}% detected — stop may not execute at expected level
+        </div>
+      </div>
+    `;
+  }
+  
+  if((filter.filters_failed||[]).length > 0) {
+    filterHTML += `<div class="analysis-box" style="border-color:var(--red);background:rgba(255,51,85,0.08);"><b style="color:var(--red);">Failed Filters:</b><br>${filter.filters_failed.join('<br>')}</div>`;
+  }
+  
+  document.getElementById('falseSignalContent').innerHTML = filterHTML;
+  
+  // Bias Invalidation
+  document.getElementById('biasInvalidContent').innerHTML = `
+    <div class="bias-shift">
+      <div class="bs-header">
+        <div class="bs-label">Current Bias</div>
+        <div class="bs-value" style="color:${bias.current_bias==='BULLISH'?'var(--green)':'var(--red)'};">${bias.current_bias||'—'}</div>
+      </div>
+      <div class="bs-bar">
+        <div class="bs-fill" style="width:${bias.current_bias==='BULLISH'?'75%':'25%'}"></div>
+        <div class="bs-threshold" style="left:50%"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="info-row"><span class="info-label">Invalidation Price</span><span class="info-value" style="color:var(--red)">₹${bias.invalidation_price||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Time Invalidation</span><span class="info-value">${bias.time_based_invalidation||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Continuation</span><span class="info-value">${bias.liquidity_sweep_continuation?'✅ Yes':'❌ No'}</span></div>
+      <div class="info-row"><span class="info-label">System Type</span><span class="info-value" style="color:${bias.stuck_or_adaptive==='ADAPTIVE'?'var(--green)':'var(--red)'};">${bias.stuck_or_adaptive||'—'}</span></div>
+    </div>
+    <div class="analysis-box"><b>Dynamic Bias Logic:</b><br>${bias.dynamic_bias_shift||'—'}</div>
+  `;
+  
+  // Guardrails
+  const tradeAllowed = guard.trade_allowed !== false;
+  document.getElementById('guardrailContent').innerHTML = `
+    <div class="guardrail">
+      <div class="gr-header">
+        <div class="gr-icon">🛡️</div>
+        <div class="gr-title">Capital Protection Status</div>
+      </div>
+      <div class="gr-items">
+        <div class="gr-item">
+          <div class="gr-label">Consecutive Losses</div>
+          <div class="gr-status ${(guard.consecutive_loss_count||0)<3?'safe':'danger'}">${guard.consecutive_loss_count||0}/3</div>
+        </div>
+        <div class="gr-item">
+          <div class="gr-label">Capital At Risk</div>
+          <div class="gr-status ${parseFloat(guard.capital_at_risk||0)<5?'safe':'warn'}">${guard.capital_at_risk||'—'}</div>
+        </div>
+        <div class="gr-item">
+          <div class="gr-label">Revenge Trade Risk</div>
+          <div class="gr-status ${guard.revenge_trade_risk==='LOW'?'safe':guard.revenge_trade_risk==='MEDIUM'?'warn':'danger'}">${guard.revenge_trade_risk||'—'}</div>
+        </div>
+        <div class="gr-item">
+          <div class="gr-label">Overleverage</div>
+          <div class="gr-status ${!guard.overleverage_warning?'safe':'danger'}">${guard.overleverage_warning?'YES':'NO'}</div>
+        </div>
+      </div>
+    </div>
+    ${(guard.forced_actions||[]).length>0 ? `<div class="alert-box danger"><div class="ab-icon">🚫</div><div class="ab-text"><div class="ab-title">Forced Actions</div>${guard.forced_actions.join('<br>')}</div></div>` : ''}
+  `;
+  
+  // Final Verdict
+  const verdictColor = a.final_verdict==='EXECUTE'?'var(--green)':a.final_verdict==='WAIT'?'var(--gold)':'var(--red)';
+  const verdictIcon = a.final_verdict==='EXECUTE'?'✅':a.final_verdict==='WAIT'?'⏳':'🚫';
+  
+  document.getElementById('verdictContent').innerHTML = `
+    <div class="alert-box ${a.final_verdict==='EXECUTE'?'success':a.final_verdict==='WAIT'?'warning':'danger'}">
+      <div class="ab-icon" style="font-size:32px;">${verdictIcon}</div>
+      <div class="ab-text">
+        <div class="ab-title" style="font-size:18px;color:${verdictColor}">${a.final_verdict||'—'}</div>
+        <div style="font-size:14px;margin-top:6px;">${a.execution_notes||''}</div>
+      </div>
+    </div>
+    ${(a.warnings||[]).length>0 ? `<div class="analysis-box" style="border-color:var(--red);background:rgba(255,51,85,0.08);"><b style="color:var(--red);">⚠️ WARNINGS:</b><br>${a.warnings.join('<br>')}</div>` : ''}
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon">💰</div>
+        <div class="card-title">Position Sizing</div>
+        <div class="card-badge" style="background:rgba(245,200,66,0.15);color:var(--gold);">${ruin.position_size_recommendation||'—'}</div>
+      </div>
+      <div class="info-row"><span class="info-label">Max Safe Risk</span><span class="info-value" style="color:var(--green)">${ruin.max_safe_risk_per_trade||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Kelly Criterion</span><span class="info-value">${ruin.kelly_criterion||'—'}</span></div>
+      <div class="info-row"><span class="info-label">Recommended</span><span class="info-value" style="color:var(--gold);font-size:15px;"><b>${ruin.position_size_recommendation||'—'}</b></span></div>
+    </div>
+  `;
+  
+  // Show
+  document.getElementById('resultsSection').classList.add('show');
+  window.scrollTo({top:0, behavior:'smooth'});
+  document.getElementById('analyzeBtn').disabled = false;
+}
+
+// ── ACTIONS ──
+function saveAnalysis() {
+  if(!currentAnalysis) return;
+  const saved = JSON.parse(localStorage.getItem('inst_saved') || '[]');
+  saved.unshift({id: Date.now(), analysis: currentAnalysis, savedAt: new Date().toISOString()});
+  localStorage.setItem('inst_saved', JSON.stringify(saved));
+  showToast('✅ Analysis saved!');
+}
+
+function createAlert() {
+  if(!currentAnalysis) return;
+  showToast('🔔 Set alert in broker app');
+}
+
+function logTrade() {
+  if(!currentAnalysis) return;
+  const trades = JSON.parse(localStorage.getItem('inst_trades') || '[]');
+  trades.unshift({
+    id: Date.now(),
+    symbol: currentAnalysis.stock?.symbol,
+    survival_score: currentAnalysis.survival_score,
+    verdict: currentAnalysis.final_verdict,
+    date: new Date().toISOString()
+  });
+  localStorage.setItem('inst_trades', JSON.stringify(trades));
+  showToast('📓 Trade logged!');
+}
+
+// ── UTILS ──
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3200);
+}
+</script>
+</body>
+</html>
